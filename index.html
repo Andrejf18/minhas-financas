@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minhas Finanças</title>
+<style>
+  :root {
+    --purple: #6C4FE0;
+    --purple-dark: #5638C9;
+    --green: #1FA66B;
+    --green-bg: #E7F6EE;
+    --green-text: #157A4E;
+    --red: #E5484D;
+    --red-bg: #FCEAEA;
+    --red-text: #B8262B;
+    --amber: #D08A1D;
+    --amber-bg: #FBF1DF;
+    --blue-bg: #EAF1FD;
+    --blue-text: #2B5FC4;
+    --ink: #1F2430;
+    --muted: #6B7280;
+    --faint: #9AA1AC;
+    --line: #E7E5EA;
+    --bg: #F6F5F8;
+    --card: #FFFFFF;
+    --card-2: #F1EEFA;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px 110px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; padding: 24px 0 16px; flex-wrap: wrap; gap: 10px; }
+  .brand { font-size: 21px; font-weight: 700; color: var(--purple); letter-spacing: -0.3px; }
+  .brand-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .month-nav { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .month-nav button { width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .month-nav button:hover { background: var(--card-2); color: var(--purple); }
+  .month-label { font-size: 13px; font-weight: 600; min-width: 108px; text-align: center; }
+
+  .settings-bar { display: flex; gap: 8px; justify-content: flex-end; padding: 6px 0 0; flex-wrap: wrap; }
+  .settings-bar button { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+  .settings-bar button:hover { border-color: var(--purple); color: var(--purple); }
+  #importFile { display: none; }
+
+  .tabs { display: flex; gap: 6px; padding: 14px 0 20px; flex-wrap: wrap; }
+  .tab { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 9px 15px; border-radius: 999px; border: none; cursor: pointer; background: var(--card); color: var(--muted); }
+  .tab.active { background: var(--purple); color: #fff; }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 560px) { .metrics { grid-template-columns: 1fr; } }
+  .metric-card { background: var(--card); border-radius: 18px; padding: 16px 18px; }
+  .metric-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .metric-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .metric-value { font-size: 21px; font-weight: 700; }
+  .metric-value.positive { color: var(--green-text); }
+  .metric-value.negative { color: var(--red-text); }
+  .metric-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .metric-dot.positive { background: var(--green-bg); color: var(--green-text); }
+  .metric-dot.negative { background: var(--red-bg); color: var(--red-text); }
+  .metric-dot.neutral { background: var(--card-2); color: var(--purple); }
+
+  .metrics-sm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  @media (max-width: 560px) { .metrics-sm { grid-template-columns: 1fr; } }
+  .metric-card-sm { background: var(--card); border-radius: 14px; padding: 11px 14px; }
+  .metric-card-sm .metric-label { font-size: 11.5px; }
+  .metric-card-sm .metric-value { font-size: 16px; }
+
+  .section { margin-top: 26px; }
+  .section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+
+  .card-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .mini-card { background: var(--card); border-radius: 16px; padding: 14px; }
+  .mini-card-top { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .mini-card-value { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .mini-card-footer { font-size: 11px; color: var(--faint); margin-top: 6px; }
+
+  .progress-track { height: 5px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: var(--purple); transition: width 0.3s; }
+  .progress-fill.warn { background: var(--red); }
+
+  .list { display: flex; flex-direction: column; gap: 2px; background: var(--card); border-radius: 16px; padding: 4px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 11px 10px; border-radius: 12px; }
+  .row:hover { background: var(--card-2); }
+  .row-icon { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; font-weight: 700; }
+  .row-icon.positive { background: var(--green-bg); color: var(--green-text); }
+  .row-icon.negative { background: var(--red-bg); color: var(--red-text); }
+  .row-main { flex: 1; min-width: 0; }
+  .row-desc { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-meta { font-size: 12px; color: var(--muted); margin-top: 1px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .row-value { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .row-value.positive { color: var(--green-text); }
+  .row-value.negative { color: var(--red-text); }
+  .row-actions { display: flex; gap: 2px; flex-shrink: 0; }
+  .row-actions button { background: transparent; border: none; cursor: pointer; color: var(--faint); padding: 6px; display: flex; border-radius: 8px; }
+  .row-actions button:hover { background: var(--card-2); color: var(--purple); }
+  .row-actions .danger:hover { background: var(--red-bg); color: var(--red-text); }
+
+  .badge { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 8px; flex-shrink: 0; }
+  .badge.blue { color: var(--blue-text); background: var(--blue-bg); }
+  .badge.green { color: var(--green-text); background: var(--green-bg); }
+  .status-dot { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .status-dot.paga { background: var(--green-bg); color: var(--green-text); }
+  .status-dot.pendente { background: var(--card-2); color: var(--muted); }
+  .status-dot.atrasada { background: var(--red); color: #fff; }
+  .row-atrasada { border-left: 3px solid var(--red); background: var(--red-bg); }
+  .row-atrasada:hover { background: var(--red-bg); }
+  .row-paga { border-left: 3px solid var(--green); }
+
+  .empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 20px; color: var(--muted); text-align: center; background: var(--card); border-radius: 16px; }
+  .empty-state .emoji { font-size: 28px; }
+  .empty-text { font-size: 13px; max-width: 280px; }
+
+  .filter-row { display: flex; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  .chip { font-size: 13px; font-weight: 600; padding: 7px 15px; border-radius: 999px; border: none; background: var(--card); color: var(--muted); cursor: pointer; }
+  .chip.active { background: var(--purple); color: #fff; }
+  .chip.sm { font-size: 12px; padding: 5px 12px; }
+
+  .cards-grid { display: flex; flex-direction: column; gap: 14px; }
+  .full-card { background: var(--card); border-radius: 18px; padding: 18px 20px; }
+  .full-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .full-card-title-wrap { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+  .full-card-actions { display: flex; gap: 4px; }
+  .icon-btn { background: transparent; border: none; cursor: pointer; color: var(--muted); padding: 6px; display: flex; border-radius: 8px; }
+  .icon-btn:hover { background: var(--card-2); color: var(--purple); }
+  .full-card-value { font-size: 25px; font-weight: 700; margin-bottom: 10px; }
+  .full-card-details { display: flex; gap: 16px; margin-top: 12px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .add-card-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 12px; padding: 13px; border-radius: 16px; border: 1.5px dashed var(--line); background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .add-card-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+  .mobills-tile { background: var(--card); border-radius: 18px; border: 1.5px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px 18px; cursor: pointer; min-height: 200px; }
+  .mobills-tile:hover { border-color: var(--purple); }
+  .mobills-tile-icon { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--purple); color: var(--purple); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .mobills-tile-label { font-size: 13.5px; font-weight: 700; color: var(--purple); text-align: center; }
+
+  .mobills-card { background: var(--card); border-radius: 18px; padding: 18px 20px; cursor: pointer; display: flex; flex-direction: column; }
+  .mobills-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .mobills-card-head { display: flex; justify-content: space-between; align-items: center; }
+  .mobills-card-title { font-size: 15px; font-weight: 700; }
+  .mobills-card-status { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 4px 0 14px; }
+  .mobills-card-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .mobills-card-label { font-size: 13px; color: var(--muted); }
+  .mobills-card-amount { font-size: 16px; font-weight: 700; color: var(--red-text); }
+  .mobills-card-value-sm { font-size: 13px; font-weight: 700; }
+  .mobills-progress-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .mobills-pct { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .mobills-card-available { font-size: 11.5px; color: var(--faint); margin-top: 8px; }
+  .mobills-card-footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); text-align: center; }
+  .mobills-add-link { background: transparent; border: none; color: var(--purple); font-size: 12.5px; font-weight: 700; cursor: pointer; letter-spacing: 0.3px; }
+  .mobills-add-link:hover { text-decoration: underline; }
+
+  .invoice-nav { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--card-2); border-radius: 12px; padding: 8px; margin: 12px 0; }
+  .invoice-nav button { width: 26px; height: 26px; border-radius: 50%; border: none; background: #fff; cursor: pointer; color: var(--purple); font-weight: 700; }
+  .invoice-nav .invoice-label { font-size: 13px; font-weight: 700; min-width: 130px; text-align: center; }
+  .invoice-tip { font-size: 11.5px; color: var(--purple); background: var(--card-2); border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
+  .invoice-paid-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .invoice-status-text { font-size: 12.5px; font-weight: 700; }
+  .invoice-status-text.paga { color: var(--green-text); }
+  .invoice-status-text.pendente { color: var(--amber); }
+  .btn-tiny { font-size: 11.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: none; cursor: pointer; }
+  .btn-tiny.purple { background: var(--purple); color: #fff; }
+  .btn-tiny.outline { background: transparent; border: 1.5px solid var(--line); color: var(--muted); }
+  .card-invoice-list { margin-top: 10px; }
+
+  .card-group { background: var(--card); border-radius: 16px; margin-bottom: 8px; overflow: hidden; }
+  .card-group-head { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; }
+  .card-group-head:hover { background: var(--card-2); }
+  .card-group-icon { width: 34px; height: 34px; border-radius: 50%; background: var(--card-2); color: var(--purple); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+  .card-group-main { flex: 1; min-width: 0; }
+  .card-group-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-group-meta { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .card-group-value { font-size: 14px; font-weight: 700; color: var(--red-text); white-space: nowrap; }
+  .card-group-chevron { color: var(--faint); font-size: 13px; transition: transform 0.2s; margin-left: 4px; }
+  .card-group.open .card-group-chevron { transform: rotate(90deg); }
+  .card-group-items { display: none; padding: 4px 8px 8px; border-top: 1px solid var(--line); }
+  .card-group.open .card-group-items { display: block; }
+  .count-pill { font-size: 10.5px; font-weight: 700; color: var(--purple); background: var(--card-2); padding: 1px 7px; border-radius: 8px; }
+
+  .report-row { display: flex; align-items: center; gap: 12px; padding: 10px 4px; }
+  .report-label-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .report-label-row .name { font-weight: 600; }
+  .report-label-row .value { color: var(--muted); font-weight: 600; }
+  .report-bar-track { height: 10px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+  .report-bar-fill { height: 100%; background: var(--purple); border-radius: 999px; }
+  .report-item { margin-bottom: 14px; }
+  .report-pct { font-size: 11px; color: var(--faint); margin-top: 3px; }
+
+  .category-list { background: var(--card); border-radius: 16px; padding: 4px; margin-bottom: 14px; }
+  .category-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; }
+  .category-row:hover { background: var(--card-2); }
+  .category-name { font-size: 13.5px; font-weight: 600; }
+  .category-name.base { color: var(--muted); }
+  .add-category-form { display: flex; gap: 8px; margin-bottom: 10px; }
+  .add-category-form input { flex: 1; }
+  .add-category-form select { width: 130px; flex-shrink: 0; }
+
+  .fab-row { position: fixed; bottom: 20px; left: 0; right: 0; display: flex; gap: 10px; justify-content: center; z-index: 30; }
+  .fab { display: flex; align-items: center; gap: 6px; padding: 13px 22px; border-radius: 999px; border: none; font-size: 13.5px; font-weight: 700; cursor: pointer; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+  .fab.receita { background: var(--green); }
+  .fab.despesa { background: var(--red); }
+  .fab:active { transform: scale(0.97); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(20,15,40,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; overflow-y: auto; }
+  .modal { background: var(--card); border-radius: 22px; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; margin: auto; }
+  .modal-body { padding: 22px 24px; }
+  .modal-topbar { padding: 16px 24px; border-radius: 22px 22px 0 0; display: flex; justify-content: space-between; align-items: center; }
+  .modal-topbar.receita { background: var(--green); }
+  .modal-topbar.despesa { background: var(--red); }
+  .modal-topbar.neutral { background: var(--purple); }
+  .modal-topbar .modal-title { color: #fff; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .modal-topbar .icon-btn { color: rgba(255,255,255,0.85); }
+  .modal-topbar .icon-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .modal-title { font-size: 17px; font-weight: 700; }
+
+  .form-group { margin-bottom: 15px; position: relative; }
+  .form-row { display: flex; gap: 12px; }
+  .form-label { font-size: 12px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 6px; }
+  input, select { width: 100%; height: 42px; border-radius: 12px; border: 1.5px solid var(--line); padding: 0 13px; font-size: 14.5px; font-family: inherit; color: var(--ink); background: var(--bg); }
+  input:focus, select:focus { outline: none; border-color: var(--purple); background: #fff; }
+  .amount-wrap { display: flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 13px; height: 46px; background: var(--bg); }
+  .amount-wrap:focus-within { border-color: var(--purple); background: #fff; }
+  .amount-prefix { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .amount-input { border: none; outline: none; font-size: 19px; font-weight: 700; flex: 1; background: transparent; color: var(--ink); height: 100%; padding: 0; }
+  .suggestion-hint { font-size: 11px; color: var(--purple); margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+
+  .checkbox-row { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .checkbox-row input { width: 18px; height: 18px; accent-color: var(--purple); }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; }
+  .toggle-row-label { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch-slider { position: absolute; cursor: pointer; inset: 0; background-color: #D6D3DC; transition: 0.2s; border-radius: 999px; }
+  .switch-slider::before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: #fff; transition: 0.2s; border-radius: 50%; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+  .switch input:checked + .switch-slider.receita { background-color: var(--green); }
+  .switch input:checked + .switch-slider.despesa { background-color: var(--red); }
+  .switch input:checked + .switch-slider::before { transform: translateX(20px); }
+  .installment-control { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; padding: 10px 0; background: var(--card-2); border-radius: 14px; }
+  .stepper-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; font-weight: 700; color: var(--purple); }
+  .stepper-value { font-size: 13.5px; font-weight: 700; min-width: 150px; text-align: center; }
+  .segmented { display: flex; gap: 6px; margin-top: 10px; }
+  .segmented button { flex: 1; }
+
+  .pay-method-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+
+  .save-btn { width: 100%; padding: 14px; border-radius: 999px; border: none; background: var(--purple); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  .save-btn:hover { background: var(--purple-dark); }
+  .save-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .save-btn.receita-btn { background: var(--green); }
+  .save-btn.despesa-btn { background: var(--red); }
+
+  .confirm-text { font-size: 14.5px; margin-bottom: 16px; line-height: 1.5; }
+  .confirm-row { display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-secondary { padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; font-size: 13.5px; font-weight: 600; cursor: pointer; color: var(--ink); }
+  .btn-danger { padding: 10px 18px; border-radius: 999px; border: none; background: var(--red); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+
+  .radio-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; cursor: pointer; }
+  .radio-option input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--purple); }
+  .radio-option-label { font-size: 13.5px; font-weight: 600; }
+
+  .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 80; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="brand">Minhas finanças</div>
+      <div class="brand-sub">Controle pessoal de receitas e despesas</div>
+    </div>
+    <div class="month-nav">
+      <button onclick="changeMonth(-1)" aria-label="Mês anterior">‹</button>
+      <span class="month-label" id="monthLabel"></span>
+      <button onclick="changeMonth(1)" aria-label="Próximo mês">›</button>
+    </div>
+  </div>
+
+  <div class="settings-bar">
+    <button onclick="exportBackup()">⭳ Exportar backup</button>
+    <button onclick="document.getElementById('importFile').click()">⭱ Importar backup</button>
+    <input type="file" id="importFile" accept="application/json" onchange="importBackup(event)">
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabResumo" onclick="setTab('resumo')">📊 Resumo</button>
+    <button class="tab" id="tabTransacoes" onclick="setTab('transacoes')">📋 Transações</button>
+    <button class="tab" id="tabCartoes" onclick="setTab('cartoes')">💳 Cartões</button>
+    <button class="tab" id="tabRelatorios" onclick="setTab('relatorios')">📈 Relatórios</button>
+    <button class="tab" id="tabCategorias" onclick="setTab('categorias')">🏷️ Categorias</button>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<div class="fab-row">
+  <button class="fab receita" onclick="openTxModal('receita')">+ Receita</button>
+  <button class="fab despesa" onclick="openTxModal('despesa')">+ Despesa</button>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== CONSTANTES E ESTADO ===================== */
+const BASE_CATEGORIES_DESPESA = ["Alimentação","Supermercado","Farmácia","Academia","Vestuário","Transporte","Combustível","Moradia","Contas fixas","Viagem","Eletrônicos","Lazer","Educação","Saúde","Assinaturas","Outros"];
+const BASE_CATEGORIES_RECEITA = ["Salário","Investimento","Freelance","Reembolso","Aluguel recebido","Outros"];
+
+const STORAGE_KEY = "mf_transactions_v2";
+const CARDS_KEY = "mf_cards_v2";
+const CATEGORIES_KEY = "mf_custom_categories_v2";
+
+let transactions = [];
+let cards = [];
+let customCategories = { receita: [], despesa: [] };
+let tab = "resumo";
+let currentMonth = monthKey(todayISO());
+let txFilter = "todas";
+let txSortBy = "date_desc";
+let openCardGroups = {};
+let cardInvoiceOffsets = {}; // cardId -> offset (0 = fatura atual)
+let selectedCardId = null;
+let cardsListMode = "abertas";
+
+/* ===================== HELPERS DE DATA / FORMATO ===================== */
+// IMPORTANTE: usa o horário LOCAL do dispositivo, não UTC. toISOString()
+// sempre converte para UTC, o que faz a "data de hoje" virar o dia seguinte
+// à noite em fusos como o do Brasil (UTC-3), atrapalhando o cálculo de faturas.
+function todayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+function uid() { return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+function formatBRL(v) { const n = Number(v) || 0; return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+
+// Máscara de valor monetário: o usuário digita só números, e o campo já
+// preenche os centavos automaticamente (ex: "150" -> "1,50" -> "15,00" -> "150,00")
+function formatCurrencyMask(digitsStr) {
+  let n = parseInt(digitsStr || "0", 10);
+  if (isNaN(n)) n = 0;
+  const cents = (n % 100).toString().padStart(2, "0");
+  const intPart = Math.floor(n / 100).toString();
+  const withSep = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return withSep + "," + cents;
+}
+function maskCurrencyInput(el) {
+  const digits = el.value.replace(/\D/g, "");
+  el.value = formatCurrencyMask(digits);
+  el.setSelectionRange(el.value.length, el.value.length);
+}
+function parseCurrencyInput(str) {
+  if (!str) return 0;
+  const cleaned = String(str).replace(/\./g, "").replace(",", ".");
+  return parseFloat(cleaned) || 0;
+}
+function formatDateBR(iso) { if (!iso) return ""; const [y,m,d] = iso.split("-"); return `${d}/${m}/${y}`; }
+function monthKey(iso) { return iso.slice(0,7); }
+function addMonths(iso, n) {
+  const [y,m,d] = iso.split("-").map(Number);
+  const date = new Date(y, m-1+n, d);
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+}
+function shiftKey(key, n) {
+  return monthKey(addMonths(key + "-01", n));
+}
+function monthLabelText(key) {
+  const [y,m] = key.split("-").map(Number);
+  const date = new Date(y, m-1, 1);
+  const label = date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function isPastDate(iso) { return iso < todayISO(); }
+
+/* ===================== LÓGICA DE FATURA DO CARTÃO ===================== */
+// Dado uma data de compra e o dia de fechamento do cartão, retorna a "invoiceKey" (YYYY-MM)
+// que identifica a fatura (nomeada pelo mês de vencimento), seguindo a regra:
+// compra até o dia de fechamento -> entra na fatura que vence no mês seguinte ao fechamento.
+// compra depois do dia de fechamento -> entra na fatura do mês seguinte a essa.
+function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+
+// Retorna o dia de fechamento do cartão NUM MÊS ESPECÍFICO. Cartões com
+// fechamento "fixo" usam sempre o mesmo dia do mês. Cartões com fechamento
+// "fimDoMes" fecham um número fixo de dias antes do fim do mês — por isso o
+// dia exato varia conforme o mês tem 28, 29, 30 ou 31 dias (ex: fecha sempre
+// 8 dias antes do fim do mês → dia 22 em meses de 30 dias, dia 23 em meses de 31).
+function getClosingDayForMonth(card, year, month) {
+  if (card.closingMode === "fimDoMes") {
+    return daysInMonth(year, month) - (card.closingOffset || 8);
+  }
+  return card.closingDay;
+}
+
+function computeInvoiceKey(dateISO, card) {
+  const [y, m, d] = dateISO.split("-").map(Number);
+  const closingDayThisMonth = getClosingDayForMonth(card, y, m);
+  let closingMonth = m, closingYear = y;
+  if (d > closingDayThisMonth) {
+    closingMonth += 1;
+    if (closingMonth > 12) { closingMonth = 1; closingYear += 1; }
+  }
+  // Recalcula o dia de fechamento para o MÊS DE FECHAMENTO já resolvido
+  // (importante quando o fechamento variável empurrou pro mês seguinte).
+  const actualClosingDay = getClosingDayForMonth(card, closingYear, closingMonth);
+  // O vencimento só cai no mês seguinte ao fechamento quando o dia de
+  // vencimento é menor ou igual ao dia de fechamento (ex: fecha dia 22,
+  // vence dia 3 → vence no mês seguinte). Quando o dia de vencimento é maior
+  // que o dia de fechamento (ex: fecha dia 9, vence dia 19), os dois caem no
+  // mesmo mês.
+  let dueMonth = closingMonth, dueYear = closingYear;
+  if (card.dueDay <= actualClosingDay) {
+    dueMonth += 1;
+    if (dueMonth > 12) { dueMonth = 1; dueYear += 1; }
+  }
+  return `${dueYear}-${String(dueMonth).padStart(2, "0")}`;
+}
+
+// Dia (e mês/ano) de fechamento da fatura identificada por invoiceKey
+function closingDateForInvoice(invoiceKey, card) {
+  const [dy, dm] = invoiceKey.split("-").map(Number);
+  const sameMonthClosingDay = getClosingDayForMonth(card, dy, dm);
+  if (card.dueDay > sameMonthClosingDay) {
+    const day = Math.min(sameMonthClosingDay, daysInMonth(dy, dm));
+    return `${invoiceKey}-${String(day).padStart(2, "0")}`;
+  }
+  const prevKey = shiftKey(invoiceKey, -1);
+  const [py, pm] = prevKey.split("-").map(Number);
+  const prevClosingDay = getClosingDayForMonth(card, py, pm);
+  const day = Math.min(prevClosingDay, daysInMonth(py, pm));
+  return `${prevKey}-${String(day).padStart(2, "0")}`;
+}
+
+// Melhor dia para comprar (dia seguinte ao fechamento) na fatura identificada
+// por invoiceKey — retorna uma data completa, já que em cartões de fechamento
+// variável o dia muda de mês para mês.
+function bestPurchaseDateForInvoice(invoiceKey, card) {
+  const closingISO = closingDateForInvoice(invoiceKey, card);
+  return shiftDateByDays(closingISO, 1);
+}
+function shiftDateByDays(iso, n) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(y, m - 1, d + n);
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+}
+
+// Data de vencimento (dia exato) da fatura identificada por invoiceKey
+function dueDateForInvoice(invoiceKey, dueDay) {
+  const [y, m] = invoiceKey.split("-").map(Number);
+  const day = Math.min(dueDay, daysInMonth(y, m));
+  return `${invoiceKey}-${String(day).padStart(2, "0")}`;
+}
+function formatDateFull(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  return date.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+}
+function getCard(cardId) { return cards.find(c => c.id === cardId); }
+
+/* ===================== CARREGAMENTO / PERSISTÊNCIA ===================== */
+function loadData() {
+  try { transactions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch(e) { transactions = []; }
+  try {
+    cards = JSON.parse(localStorage.getItem(CARDS_KEY));
+    if (!cards) cards = [{ id: uid(), name: "Cartão principal", limit: 5000, closingDay: 10, dueDay: 17, invoicesPaid: {}, invoicesPaidAt: {} }];
+    cards.forEach(c => { if (!c.invoicesPaid) c.invoicesPaid = {}; if (!c.invoicesPaidAt) c.invoicesPaidAt = {}; if (!c.closingMode) c.closingMode = "fixo"; if (!c.closingOffset) c.closingOffset = 8; });
+  } catch(e) { cards = []; }
+  try {
+    customCategories = JSON.parse(localStorage.getItem(CATEGORIES_KEY)) || { receita: [], despesa: [] };
+  } catch(e) { customCategories = { receita: [], despesa: [] }; }
+}
+function saveTransactions() { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); flashSaved(); }
+function saveCards() { localStorage.setItem(CARDS_KEY, JSON.stringify(cards)); flashSaved(); }
+function saveCategories() { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(customCategories)); flashSaved(); }
+
+function flashSaved() {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = "Salvo ✓";
+  t.classList.add("show");
+  clearTimeout(window._saveToastTimer);
+  window._saveToastTimer = setTimeout(() => t.classList.remove("show"), 1200);
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._saveToastTimer);
+  window._saveToastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ===================== BACKUP ===================== */
+function exportBackup() {
+  const data = { transactions, cards, customCategories, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `minhas-financas-backup-${todayISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Backup exportado");
+}
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data.transactions) || !Array.isArray(data.cards)) throw new Error("formato inválido");
+      transactions = data.transactions;
+      cards = data.cards;
+      cards.forEach(c => { if (!c.invoicesPaid) c.invoicesPaid = {}; if (!c.invoicesPaidAt) c.invoicesPaidAt = {}; if (!c.closingMode) c.closingMode = "fixo"; if (!c.closingOffset) c.closingOffset = 8; });
+      customCategories = data.customCategories || { receita: [], despesa: [] };
+      saveTransactions(); saveCards(); saveCategories();
+      render();
+      showToast("Backup importado com sucesso");
+    } catch (err) {
+      alert("Não foi possível importar este arquivo. Verifique se é um backup válido gerado por este site.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+/* ===================== CATEGORIAS ===================== */
+function getCategories(type) {
+  const base = type === "receita" ? BASE_CATEGORIES_RECEITA : BASE_CATEGORIES_DESPESA;
+  const custom = customCategories[type] || [];
+  const all = [...base, ...custom.filter(c => !base.includes(c))];
+  return all.sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+}
+function addCategory(type, name) {
+  name = name.trim();
+  if (!name) return;
+  if (!customCategories[type]) customCategories[type] = [];
+  if (getCategories(type).some(c => c.toLowerCase() === name.toLowerCase())) {
+    showToast("Essa categoria já existe");
+    return;
+  }
+  customCategories[type].push(name);
+  saveCategories();
+  render();
+}
+function removeCategory(type, name) {
+  customCategories[type] = (customCategories[type] || []).filter(c => c !== name);
+  saveCategories();
+  render();
+}
+
+/* ===================== SUGESTÃO DE CATEGORIA POR HISTÓRICO ===================== */
+function suggestCategory(type, description) {
+  const desc = description.trim().toLowerCase();
+  if (!desc) return null;
+  const sameType = transactions.filter(t => t.type === type).sort((a,b) => (a.date < b.date ? 1 : -1));
+  let match = sameType.find(t => t.description.trim().toLowerCase() === desc);
+  if (!match) match = sameType.find(t => t.description.trim().toLowerCase().includes(desc) || desc.includes(t.description.trim().toLowerCase()));
+  return match ? match.category : null;
+}
+
+/* ===================== NAVEGAÇÃO ===================== */
+function changeMonth(delta) { currentMonth = shiftKey(currentMonth, delta); render(); }
+function setTab(t) { tab = t; render(); }
+function setTxFilter(f) { txFilter = f; render(); }
+function setTxSort(s) { txSortBy = s; render(); }
+let cardSortBy = "date_desc";
+function setCardSort(s) { cardSortBy = s; render(); }
+// Data de vencimento "efetiva" de um lançamento: para despesa de cartão, é o
+// vencimento da fatura inteira; para os demais, é a própria data do lançamento.
+function effectiveDueDate(t) {
+  if (t.type === "despesa" && t.cardId) {
+    const c = getCard(t.cardId);
+    if (c) return dueDateForInvoice(t.invoiceKey, c.dueDay);
+  }
+  return t.date;
+}
+
+function sortTxList(arr, sortBy) {
+  const by = sortBy || txSortBy;
+  const sorted = [...arr];
+  switch (by) {
+    case "date_asc":
+      sorted.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      break;
+    case "value_desc":
+      sorted.sort((a, b) => b.amount - a.amount);
+      break;
+    case "value_asc":
+      sorted.sort((a, b) => a.amount - b.amount);
+      break;
+    case "desc_az":
+      sorted.sort((a, b) => a.description.localeCompare(b.description, "pt-BR", { sensitivity: "base" }));
+      break;
+    case "due_asc":
+      sorted.sort((a, b) => {
+        const pa = effectiveStatus(a) === "paga" ? 1 : 0;
+        const pb = effectiveStatus(b) === "paga" ? 1 : 0;
+        if (pa !== pb) return pa - pb; // pendentes (0) antes das pagas (1)
+        const da = effectiveDueDate(a), db = effectiveDueDate(b);
+        return da < db ? -1 : da > db ? 1 : 0;
+      });
+      break;
+    default: // date_desc
+      sorted.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  }
+  return sorted;
+}
+function sortSelectHtml(idAttr, currentValue, onchangeFn) {
+  return `
+  <select id="${idAttr}" onchange="${onchangeFn}(this.value)" style="width:auto; height:34px; font-size:12.5px; font-weight:600">
+    <option value="date_desc" ${currentValue==="date_desc"?"selected":""}>Mais recentes</option>
+    <option value="date_asc" ${currentValue==="date_asc"?"selected":""}>Mais antigas</option>
+    <option value="due_asc" ${currentValue==="due_asc"?"selected":""}>Vencimento mais próximo</option>
+    <option value="value_desc" ${currentValue==="value_desc"?"selected":""}>Maior valor</option>
+    <option value="value_asc" ${currentValue==="value_asc"?"selected":""}>Menor valor</option>
+    <option value="desc_az" ${currentValue==="desc_az"?"selected":""}>Descrição A-Z</option>
+  </select>`;
+}
+
+/* ===================== AGREGAÇÕES ===================== */
+// Para despesas de cartão, o "mês" relevante é a fatura (invoiceKey), não a data da compra.
+function monthKeyOf(t) {
+  if (t.type === "despesa" && t.cardId) return t.invoiceKey;
+  return monthKey(t.date);
+}
+function getMonthTx(key) {
+  return transactions.filter(t => monthKeyOf(t) === key);
+}
+function getTotals(monthTx) {
+  let receitas = 0, despesas = 0;
+  for (const t of monthTx) { if (t.type === "receita") receitas += t.amount; else despesas += t.amount; }
+  return { receitas, despesas, saldo: receitas - despesas };
+}
+function getSubtotals(monthTx, type) {
+  let pendente = 0, paga = 0, total = 0;
+  for (const t of monthTx) {
+    if (t.type !== type) continue;
+    total += t.amount;
+    if (effectiveStatus(t) === "paga") paga += t.amount; else pendente += t.amount;
+  }
+  return { pendente, paga, total };
+}
+
+/* ===================== RENDER PRINCIPAL ===================== */
+function render() {
+  document.getElementById("monthLabel").textContent = monthLabelText(currentMonth);
+  ["resumo","transacoes","cartoes","relatorios","categorias"].forEach(t => {
+    const id = "tab" + t.charAt(0).toUpperCase() + t.slice(1);
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("active", tab === t);
+  });
+
+  const monthTx = getMonthTx(currentMonth).sort((a,b) => a.date < b.date ? 1 : -1);
+  const totals = getTotals(monthTx);
+  const content = document.getElementById("content");
+
+  if (tab === "resumo") content.innerHTML = renderResumo(totals, monthTx);
+  else if (tab === "transacoes") content.innerHTML = renderTransacoes(monthTx, totals);
+  else if (tab === "cartoes") content.innerHTML = renderCartoes();
+  else if (tab === "relatorios") content.innerHTML = renderRelatorios(monthTx, totals);
+  else if (tab === "categorias") content.innerHTML = renderCategorias();
+}
+
+/* ===================== RESUMO ===================== */
+function renderResumo(totals, monthTx) {
+  let html = `
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-label">Receitas</span><div class="metric-dot positive">↑</div></div>
+      <div class="metric-value positive">${formatBRL(totals.receitas)}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-label">Despesas</span><div class="metric-dot negative">↓</div></div>
+      <div class="metric-value negative">${formatBRL(totals.despesas)}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-label">Saldo do mês</span><div class="metric-dot neutral">=</div></div>
+      <div class="metric-value ${totals.saldo >= 0 ? "positive" : "negative"}">${formatBRL(totals.saldo)}</div>
+    </div>
+  </div>`;
+
+  if (cards.length > 0) {
+    html += `<div class="section"><div class="section-title">Cartões</div><div class="card-row">`;
+    for (const c of cards) {
+      const invKey = computeInvoiceKey(todayISO(), c);
+      const used = transactions.filter(t => t.type === "despesa" && t.cardId === c.id && t.invoiceKey === invKey)
+        .reduce((s,t) => s + t.amount, 0);
+      const pct = c.limit > 0 ? Math.min(100, (used / c.limit) * 100) : 0;
+      html += `
+      <div class="mini-card">
+        <div class="mini-card-top">💳 ${escapeHtml(c.name)}</div>
+        <div class="mini-card-value">${formatBRL(used)}</div>
+        <div class="progress-track"><div class="progress-fill ${pct > 85 ? "warn" : ""}" style="width:${pct}%"></div></div>
+        <div class="mini-card-footer">fatura ${monthLabelText(invKey)} · de ${formatBRL(c.limit)}</div>
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+
+  html += `<div class="section"><div class="section-title">Últimos lançamentos</div>`;
+  const flatTx = monthTx.filter(t => !(t.type === "despesa" && t.cardId));
+  const recentes = flatTx.slice(0, 6);
+  if (recentes.length === 0) {
+    html += `<div class="empty-state"><div class="emoji">🧾</div><div class="empty-text">Nenhuma transação este mês. Toque em receita ou despesa para começar.</div></div>`;
+  } else {
+    html += `<div class="list">` + recentes.map(t => renderRow(t, false)).join("") + `</div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+/* ===================== LINHA DE TRANSAÇÃO ===================== */
+// Fonte única de verdade para o status de uma despesa de cartão: vem sempre
+// do "Marcar fatura como paga" da fatura inteira, nunca de um valor antigo
+// gravado na compra individual (isso evita inconsistências de versões antigas
+// ou de backups importados onde a compra já vinha marcada "paga" sem querer).
+function effectiveStatus(t) {
+  if (t.type === "despesa" && t.cardId) {
+    const c = getCard(t.cardId);
+    if (!c) return "pendente";
+    return c.invoicesPaid[t.invoiceKey] ? "paga" : "pendente";
+  }
+  return t.status;
+}
+
+function statusInfo(t) {
+  const status = effectiveStatus(t);
+  const isCardTx = t.type === "despesa" && !!t.cardId;
+  if (status === "paga") return { cls: "paga", icon: "✓" };
+  // Compras individuais de cartão não ficam "atrasadas" — o vencimento é da
+  // fatura inteira, não da data da compra. O alerta de atraso só vale para
+  // receitas/despesas normais (sem cartão).
+  if (!isCardTx && isPastDate(t.date)) return { cls: "atrasada", icon: "⚠" };
+  return { cls: "pendente", icon: "•" };
+}
+function renderRow(t, withActions) {
+  const isReceita = t.type === "receita";
+  const isCardTx = t.type === "despesa" && !!t.cardId;
+  const status = effectiveStatus(t);
+  const badges = [];
+  if (t.seriesLabel) badges.push(`<span class="badge blue">${t.seriesLabel}</span>`);
+  if (status === "paga") badges.push(`<span class="badge green">✓ ${isReceita ? "Recebida" : "Paga"}</span>`);
+  else if (!isCardTx && isPastDate(t.date)) badges.push(`<span class="badge" style="color:var(--red-text);background:var(--red-bg)">⚠ Atrasada</span>`);
+  const obs = t.notes ? `<div class="row-meta" style="font-style:italic">${escapeHtml(t.notes)}</div>` : "";
+  const st = statusInfo(t);
+  // Despesas de cartão não têm "efetivar" individual: o pagamento é dado na fatura inteira
+  // (botão "Marcar fatura como paga" na tela do cartão), não compra por compra.
+  const statusToggleBtn = (withActions && !isCardTx)
+    ? `<button aria-label="Marcar status" onclick="toggleStatus('${t.id}')">${status === "paga" ? "↺" : "✓"}</button>`
+    : "";
+  const actions = withActions ? `
+    <div class="row-actions">
+      <button aria-label="Editar" onclick="openEditTx('${t.id}')">✎</button>
+      ${statusToggleBtn}
+      <button class="danger" aria-label="Excluir" onclick="requestDeleteTx('${t.id}')">🗑</button>
+    </div>` : "";
+  return `
+  <div class="row ${st.cls === "atrasada" ? "row-atrasada" : ""} ${st.cls === "paga" ? "row-paga" : ""}">
+    <div class="status-dot ${st.cls}" title="${st.cls}">${st.icon}</div>
+    <div class="row-icon ${isReceita ? "positive" : "negative"}">${isReceita ? "↑" : "↓"}</div>
+    <div class="row-main">
+      <div class="row-desc">${escapeHtml(t.description)} ${badges.join(" ")}</div>
+      <div class="row-meta">${escapeHtml(t.category)} · ${formatDateBR(t.date)}</div>
+      ${obs}
+    </div>
+    <div class="row-value ${isReceita ? "positive" : "negative"}">${isReceita ? "+" : "−"} ${formatBRL(t.amount)}</div>
+    ${actions}
+  </div>`;
+}
+
+/* ===================== TRANSAÇÕES (TAB) ===================== */
+function renderTransacoes(monthTx, totals) {
+  let html = `
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-label">Receitas</span><div class="metric-dot positive">↑</div></div>
+      <div class="metric-value positive">${formatBRL(totals.receitas)}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-label">Despesas</span><div class="metric-dot negative">↓</div></div>
+      <div class="metric-value negative">${formatBRL(totals.despesas)}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-label">Saldo do mês</span><div class="metric-dot neutral">=</div></div>
+      <div class="metric-value ${totals.saldo >= 0 ? "positive" : "negative"}">${formatBRL(totals.saldo)}</div>
+    </div>
+  </div>`;
+
+  html += `<div class="section">`;
+  html += `<div class="filter-row" style="justify-content:space-between; align-items:center">
+    <div class="filter-row" style="margin-bottom:0">
+      <button class="chip ${txFilter==="todas"?"active":""}" onclick="setTxFilter('todas')">Todas</button>
+      <button class="chip ${txFilter==="receita"?"active":""}" onclick="setTxFilter('receita')">Receitas</button>
+      <button class="chip ${txFilter==="despesa"?"active":""}" onclick="setTxFilter('despesa')">Despesas</button>
+    </div>
+    ${sortSelectHtml("txSortSelect", txSortBy, "setTxSort")}
+  </div>`;
+
+  if (txFilter !== "todas") {
+    const sub = getSubtotals(monthTx, txFilter);
+    const label = txFilter === "receita" ? ["Recebidas", "Pendentes", "Total"] : ["Pagas", "Pendentes", "Total"];
+    html += `<div class="metrics-sm">
+      <div class="metric-card-sm"><div class="metric-label">${label[0]}</div><div class="metric-value positive">${formatBRL(sub.paga)}</div></div>
+      <div class="metric-card-sm"><div class="metric-label">${label[1]}</div><div class="metric-value negative">${formatBRL(sub.pendente)}</div></div>
+      <div class="metric-card-sm"><div class="metric-label">${label[2]}</div><div class="metric-value">${formatBRL(sub.total)}</div></div>
+    </div>`;
+  }
+
+  // Agrupar despesas de cartão
+  const cardDespesas = monthTx.filter(t => t.type === "despesa" && t.cardId && (txFilter === "todas" || txFilter === "despesa"));
+  const flatTx = monthTx.filter(t => !(t.type === "despesa" && t.cardId) && (txFilter === "todas" || t.type === txFilter));
+
+  if (cardDespesas.length > 0) {
+    const byCard = {};
+    for (const t of cardDespesas) { (byCard[t.cardId] = byCard[t.cardId] || []).push(t); }
+    html += `<div style="margin-top:16px">`;
+    for (const cardId in byCard) {
+      const c = getCard(cardId);
+      if (!c) continue;
+      const items = byCard[cardId];
+      const total = items.reduce((s,t) => s + t.amount, 0);
+      const allPaid = !!c.invoicesPaid[currentMonth];
+      const isOpen = !!openCardGroups[cardId + currentMonth];
+      html += `
+      <div class="card-group ${isOpen ? "open" : ""}">
+        <div class="card-group-head" onclick="toggleCardGroup('${cardId}')">
+          <div class="card-group-icon">💳</div>
+          <div class="card-group-main">
+            <div class="card-group-name">${escapeHtml(c.name)} <span class="count-pill">${items.length} ${items.length===1?"compra":"compras"}</span> ${allPaid ? '<span class="badge green">✓ Fatura paga</span>' : '<span class="badge" style="color:var(--amber-text,#9A6B00);background:var(--card-2)">Fatura aberta</span>'}</div>
+            <div class="card-group-meta">Fatura ${monthLabelText(currentMonth)} · vence em ${formatDateFull(dueDateForInvoice(currentMonth, c.dueDay))}</div>
+          </div>
+          <div class="card-group-value">${formatBRL(total)}</div>
+          <div class="card-group-chevron">›</div>
+        </div>
+        <div class="card-group-items">
+          ${sortTxList(items, txSortBy).map(t => renderRow(t, true)).join("")}
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  if (flatTx.length === 0 && cardDespesas.length === 0) {
+    html += `<div class="empty-state" style="margin-top:16px"><div class="emoji">🧾</div><div class="empty-text">Nenhuma transação encontrada para este filtro.</div></div>`;
+  } else if (flatTx.length > 0) {
+    html += `<div class="list" style="margin-top:16px">` + sortTxList(flatTx, txSortBy).map(t => renderRow(t, true)).join("") + `</div>`;
+  }
+
+  html += `</div>`;
+  return html;
+}
+function toggleCardGroup(cardId) {
+  const key = cardId + currentMonth;
+  openCardGroups[key] = !openCardGroups[key];
+  render();
+}
+
+/* ===================== CARTÕES (TAB) ===================== */
+function renderCartoes() {
+  if (selectedCardId) {
+    const c = getCard(selectedCardId);
+    if (c) return renderCardDetail(c);
+    selectedCardId = null;
+  }
+  return renderCardsList();
+}
+
+function openCardDetail(id) {
+  selectedCardId = id;
+  cardInvoiceOffsets[id] = cardInvoiceOffsets[id] || 0;
+  render();
+}
+function backToCardsList() {
+  selectedCardId = null;
+  render();
+}
+
+function setCardsListMode(m) { cardsListMode = m; render(); }
+
+function renderCardsList() {
+  let html = `<div class="filter-row" style="margin-bottom:18px">
+    <button class="chip ${cardsListMode==="abertas"?"active":""}" onclick="setCardsListMode('abertas')">Faturas abertas</button>
+    <button class="chip ${cardsListMode==="fechadas"?"active":""}" onclick="setCardsListMode('fechadas')">Faturas fechadas</button>
+  </div>`;
+
+  html += `<div class="card-row" style="grid-template-columns:repeat(auto-fit, minmax(240px, 1fr))">`;
+
+  html += `
+  <div class="mobills-tile" onclick="openCardModal(null)">
+    <div class="mobills-tile-icon">+</div>
+    <div class="mobills-tile-label">Novo cartão de crédito</div>
+  </div>`;
+
+  for (const c of cards) {
+    const openKey = computeInvoiceKey(todayISO(), c);
+
+    if (cardsListMode === "abertas") {
+      // Fatura aberta: ainda acumulando compras, ainda não fechou
+      const items = transactions.filter(t => t.type === "despesa" && t.cardId === c.id && t.invoiceKey === openKey);
+      const total = items.reduce((s,t) => s + t.amount, 0);
+      const pct = c.limit > 0 ? Math.min(100, (total / c.limit) * 100) : 0;
+      const closingDate = closingDateForInvoice(openKey, c);
+      const available = c.limit - total;
+
+      html += `
+      <div class="mobills-card" onclick="openCardDetail('${c.id}')">
+        <div class="mobills-card-head">
+          <div class="mobills-card-title">💳 ${escapeHtml(c.name)}</div>
+          <button class="icon-btn" aria-label="Editar cartão" onclick="event.stopPropagation(); openCardModal('${c.id}')">⋮</button>
+        </div>
+        <div class="mobills-card-status">Fatura aberta</div>
+
+        <div class="mobills-card-row">
+          <span class="mobills-card-label">Valor parcial</span>
+          <span class="mobills-card-amount">${formatBRL(total)}</span>
+        </div>
+        <div class="mobills-card-row">
+          <span class="mobills-card-label">Fecha em</span>
+          <span class="mobills-card-value-sm">${formatDateFull(closingDate)}</span>
+        </div>
+
+        <div class="mobills-progress-row">
+          <div class="progress-track" style="flex:1"><div class="progress-fill ${pct > 85 ? "warn" : ""}" style="width:${pct}%"></div></div>
+          <span class="mobills-pct">${pct.toFixed(1)}%</span>
+        </div>
+        <div class="mobills-card-available">Limite disponível ${formatBRL(available)}</div>
+
+        <div class="mobills-card-footer">
+          <button class="mobills-add-link" onclick="event.stopPropagation(); openTxModal('despesa','${c.id}')">+ Adicionar despesa</button>
+        </div>
+      </div>`;
+    } else {
+      // Fatura fechada: a última que já fechou (1 fatura antes da aberta), aguardando pagamento ou já paga
+      const closedKey = shiftKey(openKey, -1);
+      const items = transactions.filter(t => t.type === "despesa" && t.cardId === c.id && t.invoiceKey === closedKey);
+      const total = items.reduce((s,t) => s + t.amount, 0);
+      const invoicePaid = !!c.invoicesPaid[closedKey];
+      const paidAt = c.invoicesPaidAt[closedKey];
+      const pct = c.limit > 0 ? Math.min(100, (total / c.limit) * 100) : 0;
+      const dueDate = dueDateForInvoice(closedKey, c.dueDay);
+      const available = c.limit - total;
+
+      html += `
+      <div class="mobills-card" onclick="openCardDetail('${c.id}')">
+        <div class="mobills-card-head">
+          <div class="mobills-card-title">💳 ${escapeHtml(c.name)}</div>
+          <button class="icon-btn" aria-label="Editar cartão" onclick="event.stopPropagation(); openCardModal('${c.id}')">⋮</button>
+        </div>
+        <div class="mobills-card-status">${invoicePaid ? "✅ Fatura paga" : "Fatura fechada"}</div>
+
+        <div class="mobills-card-row">
+          <span class="mobills-card-label">${invoicePaid ? "Valor pago" : "Valor total"}</span>
+          <span class="mobills-card-amount">${formatBRL(total)}</span>
+        </div>
+        <div class="mobills-card-row">
+          <span class="mobills-card-label">${invoicePaid ? "Data do pagamento" : "Vence em"}</span>
+          <span class="mobills-card-value-sm">${formatDateFull(invoicePaid ? paidAt : dueDate)}</span>
+        </div>
+
+        <div class="mobills-progress-row">
+          <div class="progress-track" style="flex:1"><div class="progress-fill ${pct > 85 ? "warn" : ""}" style="width:${pct}%"></div></div>
+          <span class="mobills-pct">${pct.toFixed(1)}%</span>
+        </div>
+        <div class="mobills-card-available">Limite disponível ${formatBRL(available)}</div>
+
+        <div class="mobills-card-footer">
+          ${items.length === 0
+            ? `<span style="font-size:12px; color:var(--faint)">Sem compras nesta fatura</span>`
+            : invoicePaid
+              ? `<button class="mobills-add-link" onclick="event.stopPropagation(); toggleInvoicePaid('${c.id}','${closedKey}')">FATURA PAGA</button>`
+              : `<button class="mobills-add-link" onclick="event.stopPropagation(); openPayInvoiceModal('${c.id}','${closedKey}')">PAGAR FATURA</button>`}
+        </div>
+      </div>`;
+    }
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderCardDetail(c) {
+  const offset = cardInvoiceOffsets[c.id] || 0;
+  const baseKey = computeInvoiceKey(todayISO(), c);
+  const viewKey = shiftKey(baseKey, offset);
+  const items = transactions.filter(t => t.type === "despesa" && t.cardId === c.id && t.invoiceKey === viewKey)
+    .sort((a,b) => a.date < b.date ? 1 : -1);
+  const total = items.reduce((s,t) => s + t.amount, 0);
+  const invoicePaid = !!c.invoicesPaid[viewKey];
+  const pending = invoicePaid ? 0 : total;
+  const paid = invoicePaid ? total : 0;
+  const pct = c.limit > 0 ? Math.min(100, (total / c.limit) * 100) : 0;
+  const viewClosingDate = closingDateForInvoice(viewKey, c);
+  const viewDueDate = dueDateForInvoice(viewKey, c.dueDay);
+  const bestDate = bestPurchaseDateForInvoice(viewKey, c);
+
+  return `
+  <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px">
+    <button class="icon-btn" aria-label="Voltar" onclick="backToCardsList()" style="font-size:18px">←</button>
+    <div style="font-size:16px; font-weight:700; flex:1; display:flex; align-items:center; gap:8px">💳 ${escapeHtml(c.name)}</div>
+    <button class="icon-btn" aria-label="Editar cartão" onclick="openCardModal('${c.id}')">✎</button>
+    <button class="icon-btn" aria-label="Excluir cartão" onclick="deleteCard('${c.id}')">🗑</button>
+  </div>
+
+  <div class="full-card">
+    <div class="invoice-nav">
+      <button onclick="changeCardInvoice('${c.id}',-1)" aria-label="Fatura anterior">‹</button>
+      <span class="invoice-label">${monthLabelText(viewKey)}${offset===0?" (atual)":""}</span>
+      <button onclick="changeCardInvoice('${c.id}',1)" aria-label="Próxima fatura">›</button>
+    </div>
+
+    <div class="full-card-value">${formatBRL(total)}</div>
+    <div class="progress-track"><div class="progress-fill ${pct > 85 ? "warn" : ""}" style="width:${pct}%"></div></div>
+    <div class="full-card-details">
+      <span>Limite ${formatBRL(c.limit)}</span>
+      <span>Fecha em ${formatDateFull(viewClosingDate)}</span>
+      <span>Vence em ${formatDateFull(viewDueDate)}</span>
+    </div>
+
+    <div class="invoice-paid-row">
+      <span class="invoice-status-text ${invoicePaid ? "paga" : "pendente"}">
+        ${invoicePaid ? "✓ Fatura paga" : `Pendente: ${formatBRL(pending)} · Paga: ${formatBRL(paid)}`}
+      </span>
+      ${items.length > 0 ? `<button class="btn-tiny ${invoicePaid ? "outline" : "purple"}" onclick="toggleInvoicePaid('${c.id}','${viewKey}')">${invoicePaid ? "Reabrir fatura" : "Marcar fatura como paga"}</button>` : ""}
+    </div>
+
+    <div class="invoice-tip">💡 Melhor dia para comprar: ${formatDateFull(bestDate)} (compras nesse dia ganham o máximo de prazo antes de cair na fatura)</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">
+      Compras nesta fatura
+      <button class="btn-tiny purple" onclick="openTxModal('despesa','${c.id}')">+ Nova despesa</button>
+    </div>
+    ${items.length > 0 ? `<div style="display:flex; justify-content:flex-end; margin-bottom:10px">${sortSelectHtml("cardSortSelect", cardSortBy, "setCardSort")}</div>` : ""}
+    ${items.length === 0
+      ? `<div class="empty-state"><div class="emoji">🧾</div><div class="empty-text">Nenhuma compra nesta fatura.</div></div>`
+      : `<div class="list">${sortTxList(items, cardSortBy).map(t => renderRow(t, true)).join("")}</div>`}
+  </div>`;
+}
+
+function changeCardInvoice(cardId, delta) {
+  cardInvoiceOffsets[cardId] = (cardInvoiceOffsets[cardId] || 0) + delta;
+  render();
+}
+function openPayInvoiceModal(cardId, invoiceKey) {
+  const c = getCard(cardId);
+  if (!c) return;
+  const items = transactions.filter(t => t.type === "despesa" && t.cardId === cardId && t.invoiceKey === invoiceKey);
+  const total = items.reduce((s, t) => s + t.amount, 0);
+  const dueDate = dueDateForInvoice(invoiceKey, c.dueDay);
+  const html = `
+  <div class="overlay" onmousedown="trackOverlayDown(event)" onclick="handleOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-topbar neutral">
+        <span class="modal-title">💳 Pagamento da fatura</span>
+        <button class="icon-btn" aria-label="Fechar" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="display:flex; justify-content:space-between"><span class="form-label" style="margin:0">Cartão</span><strong>${escapeHtml(c.name)}</strong></div>
+        <div class="form-group" style="display:flex; justify-content:space-between"><span class="form-label" style="margin:0">Fatura</span><strong>${monthLabelText(invoiceKey)}</strong></div>
+        <div class="form-group" style="display:flex; justify-content:space-between"><span class="form-label" style="margin:0">Vencimento</span><strong>${formatDateFull(dueDate)}</strong></div>
+        <div class="form-group" style="display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:12px"><span class="form-label" style="margin:0">Valor total</span><strong style="font-size:18px">${formatBRL(total)}</strong></div>
+        <button class="save-btn" onclick="toggleInvoicePaid('${cardId}','${invoiceKey}')">Pagar fatura</button>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("modalRoot").innerHTML = html;
+}
+
+function toggleInvoicePaid(cardId, invoiceKey) {
+  const c = getCard(cardId);
+  if (!c) return;
+  const willBePaid = !c.invoicesPaid[invoiceKey];
+  c.invoicesPaid[invoiceKey] = willBePaid;
+  if (willBePaid) c.invoicesPaidAt[invoiceKey] = todayISO();
+  else delete c.invoicesPaidAt[invoiceKey];
+  transactions.forEach(t => {
+    if (t.type === "despesa" && t.cardId === cardId && t.invoiceKey === invoiceKey) {
+      t.status = willBePaid ? "paga" : "pendente";
+    }
+  });
+  saveCards(); saveTransactions();
+  closeModal();
+  render();
+}
+function deleteCard(id) {
+  if (!confirm("Excluir este cartão? As despesas lançadas nele permanecerão registradas.")) return;
+  cards = cards.filter(c => c.id !== id);
+  selectedCardId = null;
+  saveCards();
+  render();
+}
+
+/* ===================== RELATÓRIOS (TAB) ===================== */
+function renderRelatorios(monthTx, totals) {
+  const despesas = monthTx.filter(t => t.type === "despesa");
+  const byCategory = {};
+  for (const t of despesas) { byCategory[t.category] = (byCategory[t.category] || 0) + t.amount; }
+  const sorted = Object.entries(byCategory).sort((a,b) => b[1] - a[1]);
+  const max = sorted.length > 0 ? sorted[0][1] : 0;
+
+  let html = `
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-label">Total de despesas</span><div class="metric-dot negative">↓</div></div>
+      <div class="metric-value negative">${formatBRL(totals.despesas)}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-label">Categorias usadas</span><div class="metric-dot neutral">#</div></div>
+      <div class="metric-value">${sorted.length}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-label">Maior categoria</span><div class="metric-dot neutral">★</div></div>
+      <div class="metric-value" style="font-size:15px">${sorted.length ? escapeHtml(sorted[0][0]) : "—"}</div>
+    </div>
+  </div>
+  <div class="section"><div class="section-title">Despesas por categoria — ${monthLabelText(currentMonth)}</div>`;
+
+  if (sorted.length === 0) {
+    html += `<div class="empty-state"><div class="emoji">📈</div><div class="empty-text">Nenhuma despesa neste mês para gerar relatório.</div></div>`;
+  } else {
+    html += `<div style="background:var(--card);border-radius:16px;padding:18px 20px">`;
+    for (const [cat, value] of sorted) {
+      const pct = totals.despesas > 0 ? (value / totals.despesas) * 100 : 0;
+      const widthPct = max > 0 ? (value / max) * 100 : 0;
+      html += `
+      <div class="report-item">
+        <div class="report-label-row"><span class="name">${escapeHtml(cat)}</span><span class="value">${formatBRL(value)}</span></div>
+        <div class="report-bar-track"><div class="report-bar-fill" style="width:${widthPct}%"></div></div>
+        <div class="report-pct">${pct.toFixed(1)}% do total de despesas do mês</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+/* ===================== CATEGORIAS (TAB) ===================== */
+function renderCategorias() {
+  let html = `
+  <div class="section">
+    <div class="section-title">Nova categoria</div>
+    <div class="add-category-form">
+      <select id="newCatType">
+        <option value="despesa">Despesa</option>
+        <option value="receita">Receita</option>
+      </select>
+      <input type="text" id="newCatName" placeholder="Nome da categoria">
+    </div>
+    <button class="save-btn" style="margin-top:0" onclick="submitNewCategory()">Adicionar categoria</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Categorias de despesa</div>
+    <div class="category-list">
+      ${getCategories("despesa").map(c => renderCategoryRow("despesa", c)).join("")}
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Categorias de receita</div>
+    <div class="category-list">
+      ${getCategories("receita").map(c => renderCategoryRow("receita", c)).join("")}
+    </div>
+  </div>`;
+  return html;
+}
+function renderCategoryRow(type, name) {
+  const isBase = (type === "receita" ? BASE_CATEGORIES_RECEITA : BASE_CATEGORIES_DESPESA).includes(name);
+  return `
+  <div class="category-row">
+    <span class="category-name ${isBase ? "base" : ""}">${escapeHtml(name)}${isBase ? " (padrão)" : ""}</span>
+    ${!isBase ? `<button class="icon-btn" aria-label="Remover categoria" onclick="removeCategoryConfirm('${type}','${escapeHtml(name)}')">🗑</button>` : ""}
+  </div>`;
+}
+function submitNewCategory() {
+  const type = document.getElementById("newCatType").value;
+  const name = document.getElementById("newCatName").value;
+  if (!name.trim()) { showToast("Digite um nome para a categoria"); return; }
+  addCategory(type, name);
+  showToast("Categoria adicionada");
+}
+function removeCategoryConfirm(type, name) {
+  if (confirm(`Remover a categoria "${name}"? Lançamentos antigos que usam ela continuarão exibindo o nome, mas ela não aparecerá mais na lista para novos lançamentos.`)) {
+    removeCategory(type, name);
+  }
+}
+
+/* ===================== STATUS (EFETIVAR) ===================== */
+function toggleStatus(id) {
+  const t = transactions.find(t => t.id === id);
+  if (!t) return;
+  t.status = t.status === "paga" ? "pendente" : "paga";
+  saveTransactions();
+  render();
+}
+
+/* ===================== EXCLUSÃO ===================== */
+function requestDeleteTx(id) {
+  const t = transactions.find(t => t.id === id);
+  if (!t) return;
+  if (t.seriesId) {
+    openSeriesScopeModal(id, "delete");
+  } else {
+    confirmDeleteSingle(id);
+  }
+}
+function confirmDeleteSingle(id) {
+  const html = `
+  <div class="overlay" onmousedown="trackOverlayDown(event)" onclick="handleOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-body">
+        <div class="confirm-text">Excluir esta transação? Essa ação não pode ser desfeita.</div>
+        <div class="confirm-row">
+          <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+          <button class="btn-danger" onclick="deleteTx('${id}')">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("modalRoot").innerHTML = html;
+}
+function deleteTx(id) {
+  transactions = transactions.filter(t => t.id !== id);
+  saveTransactions();
+  closeModal();
+  render();
+}
+function deleteSeries(id, scope) {
+  const ref = transactions.find(t => t.id === id);
+  if (!ref) return;
+  if (scope === "single") {
+    transactions = transactions.filter(t => t.id !== id);
+  } else if (scope === "future") {
+    transactions = transactions.filter(t => !(t.seriesId === ref.seriesId && t.seriesIndex >= ref.seriesIndex));
+  } else if (scope === "all") {
+    transactions = transactions.filter(t => t.seriesId !== ref.seriesId);
+  }
+  saveTransactions();
+  closeModal();
+  render();
+}
+
+/* ===================== MODAL: ESCOLHER ESCOPO DE SÉRIE (parcela/recorrência) ===================== */
+function openSeriesScopeModal(id, action) {
+  const t = transactions.find(t => t.id === id);
+  if (!t) return;
+  const verb = action === "delete" ? "excluir" : "editar";
+  const html = `
+  <div class="overlay" onmousedown="trackOverlayDown(event)" onclick="handleOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-body">
+        <div class="modal-title" style="margin-bottom:6px">Esta é uma despesa ${t.seriesType === "parcelado" ? "parcelada" : "recorrente"} (${escapeHtml(t.seriesLabel||"")})</div>
+        <div class="confirm-text">O que você deseja ${verb}?</div>
+        <label class="radio-option">
+          <input type="radio" name="scope" value="single" checked>
+          <span class="radio-option-label">Somente esta</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="scope" value="future">
+          <span class="radio-option-label">Esta e as futuras</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="scope" value="all">
+          <span class="radio-option-label">Todas (incluindo já pagas)</span>
+        </label>
+        <div class="confirm-row" style="margin-top:14px">
+          <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+          <button class="${action === 'delete' ? 'btn-danger' : 'btn-tiny purple'}" style="padding:10px 18px" onclick="resolveSeriesScope('${id}','${action}')">${action === "delete" ? "Excluir" : "Continuar"}</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("modalRoot").innerHTML = html;
+}
+function resolveSeriesScope(id, action) {
+  const scope = document.querySelector('input[name="scope"]:checked').value;
+  if (action === "delete") {
+    deleteSeries(id, scope);
+  } else {
+    openEditTxForm(id, scope);
+  }
+}
+
+/* ===================== EDIÇÃO DE TRANSAÇÃO ===================== */
+function openEditTx(id) {
+  const t = transactions.find(t => t.id === id);
+  if (!t) return;
+  if (t.seriesId) openSeriesScopeModal(id, "edit");
+  else openEditTxForm(id, "single");
+}
+function openEditTxForm(id, scope) {
+  const t = transactions.find(t => t.id === id);
+  if (!t) return;
+  const isReceita = t.type === "receita";
+  const categories = getCategories(t.type);
+  const html = `
+  <div class="overlay" onmousedown="trackOverlayDown(event)" onclick="handleOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-topbar ${t.type}">
+        <span class="modal-title">${isReceita ? "↑" : "↓"} Editar ${isReceita ? "receita" : "despesa"}</span>
+        <button class="icon-btn" aria-label="Fechar" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Valor</label>
+          <div class="amount-wrap">
+            <span class="amount-prefix">R$</span>
+            <input type="text" inputmode="numeric" id="editAmount" class="amount-input" value="${formatCurrencyMask(String(Math.round(t.amount*100)))}" oninput="maskCurrencyInput(this)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <input type="text" id="editDescription" value="${escapeHtml(t.description)}">
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1">
+            <label class="form-label">Data</label>
+            <input type="date" id="editDate" value="${t.date}" ${scope !== "single" ? "disabled" : ""}>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label class="form-label">Categoria</label>
+            <select id="editCategory">${categories.map(c => `<option value="${escapeHtml(c)}" ${c===t.category?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observação</label>
+          <textarea id="editNotes" placeholder="Alguma observação sobre esse lançamento...">${escapeHtml(t.notes||"")}</textarea>
+        </div>
+        <button class="save-btn ${t.type}-btn" onclick="saveEditTx('${id}','${scope}')">Salvar alterações</button>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("modalRoot").innerHTML = html;
+}
+function saveEditTx(id, scope) {
+  const ref = transactions.find(t => t.id === id);
+  if (!ref) return;
+  const amount = parseCurrencyInput(document.getElementById("editAmount").value);
+  const description = document.getElementById("editDescription").value.trim();
+  const date = document.getElementById("editDate").value;
+  const category = document.getElementById("editCategory").value;
+  const notes = document.getElementById("editNotes").value.trim();
+
+  if (amount <= 0 || !description) { alert("Preencha um valor maior que zero e uma descrição."); return; }
+
+  let targets;
+  if (!ref.seriesId || scope === "single") targets = [ref];
+  else if (scope === "future") targets = transactions.filter(t => t.seriesId === ref.seriesId && t.seriesIndex >= ref.seriesIndex);
+  else targets = transactions.filter(t => t.seriesId === ref.seriesId);
+
+  for (const t of targets) {
+    t.amount = amount;
+    t.description = description;
+    t.category = category;
+    t.notes = notes;
+    if (scope === "single" || !ref.seriesId) t.date = date;
+  }
+  saveTransactions();
+  closeModal();
+  render();
+}
+
+/* ===================== MODAL: NOVA TRANSAÇÃO ===================== */
+function openTxModal(type, presetCardId) {
+  const isReceita = type === "receita";
+  const categories = getCategories(type);
+  const hasCards = cards.length > 0;
+  const today = todayISO();
+
+  const html = `
+  <div class="overlay" onmousedown="trackOverlayDown(event)" onclick="handleOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-topbar ${type}">
+        <span class="modal-title">${isReceita ? "↑ Nova receita" : "↓ Nova despesa"}</span>
+        <button class="icon-btn" aria-label="Fechar" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Valor</label>
+          <div class="amount-wrap">
+            <span class="amount-prefix">R$</span>
+            <input type="text" inputmode="numeric" placeholder="0,00" id="txAmount" class="amount-input" value="0,00" oninput="maskCurrencyInput(this); updateInstallmentPreview();" onfocus="this.setSelectionRange(this.value.length, this.value.length)">
+          </div>
+        </div>
+        <div class="form-group toggle-row" id="paidToggleWrap">
+          <span class="toggle-row-label">${isReceita ? "Foi recebida" : "Foi paga"}</span>
+          <label class="switch">
+            <input type="checkbox" id="txPaidToggle" checked>
+            <span class="switch-slider ${type}"></span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <input type="text" id="txDescription" placeholder="${isReceita ? "Ex: Salário, dividendos…" : "Ex: Supermercado, academia…"}" oninput="onDescriptionInput('${type}')">
+          <div class="suggestion-hint" id="suggestionHint" style="display:none"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1">
+            <label class="form-label">Data</label>
+            <input type="date" id="txDate" value="${today}" onchange="onDateChange()">
+          </div>
+          <div class="form-group" style="flex:1">
+            <label class="form-label">Categoria</label>
+            <select id="txCategory"><option value="">Selecione...</option>${categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observação (opcional)</label>
+          <textarea id="txNotes" placeholder="Alguma observação sobre esse lançamento..."></textarea>
+        </div>
+        ${!isReceita && hasCards ? `
+        <div class="form-group">
+          <label class="form-label">Forma de pagamento</label>
+          <div class="pay-method-row">
+            <button type="button" class="chip ${presetCardId ? "active" : "active"}" id="payCartaoBtn" onclick="setPayMethod('cartao')">Cartão</button>
+            <button type="button" class="chip" id="payOutroBtn" onclick="setPayMethod('outro')">Outro (dinheiro, pix…)</button>
+          </div>
+          <select id="txCard" onchange="updateInvoicePreview()">${cards.map(c => `<option value="${c.id}" ${presetCardId===c.id?"selected":""}>${escapeHtml(c.name)}</option>`).join("")}</select>
+          <div id="invoicePreviewWrap" style="margin-top:8px"></div>
+        </div>` : ""}
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="txRepeat" onchange="toggleRepeatControl()">
+            <span>Repetir ${isReceita ? "esta receita" : "esta despesa"} (parcelada ou recorrente)</span>
+          </label>
+          <div id="repeatControl" style="display:none">
+            <div class="segmented">
+              <button type="button" class="chip active" id="repeatParceladoBtn" onclick="setRepeatType('parcelado')">Parcelado</button>
+              <button type="button" class="chip" id="repeatRecorrenteBtn" onclick="setRepeatType('recorrente')">Recorrente</button>
+            </div>
+            <div id="repeatHelp" style="font-size:11.5px;color:var(--muted);margin-top:8px">Parcelado divide o valor entre as parcelas. Recorrente repete o mesmo valor todo mês.</div>
+            <div class="installment-control">
+              <button type="button" class="stepper-btn" onclick="stepInstallment(-1)">−</button>
+              <span class="stepper-value" id="installmentPreview">2x</span>
+              <button type="button" class="stepper-btn" onclick="stepInstallment(1)">+</button>
+            </div>
+            <label class="checkbox-row" style="margin-top:8px" id="noEndWrap">
+              <input type="checkbox" id="txNoEnd" onchange="toggleNoEnd()">
+              <span>Sem data definida (repetir por bastante tempo)</span>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:6px">
+          <button class="btn-secondary" style="flex:1; border-radius:999px; padding:14px; font-weight:700; font-size:13.5px" onclick="saveTx('${type}', true)">Salvar e lançar outra</button>
+          <button class="save-btn ${type}-btn" style="flex:1; margin-top:0" id="txSaveBtn" onclick="saveTx('${type}', false)">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("modalRoot").innerHTML = html;
+  window._payMethod = "cartao";
+  window._repeatType = "parcelado";
+  window._installments = 2;
+  window._noEnd = false;
+  window._invoiceOverride = undefined;
+  window._invoiceOverrideCard = undefined;
+  window._invoiceManual = false;
+  document.getElementById("txAmount").focus();
+  if (!isReceita && hasCards) {
+    updateInvoicePreview();
+    const paidWrap = document.getElementById("paidToggleWrap");
+    if (paidWrap) paidWrap.style.display = "none"; // padrão inicial é "cartão"
+  }
+}
+
+function onDescriptionInput(type) {
+  const desc = document.getElementById("txDescription").value;
+  const suggested = suggestCategory(type, desc);
+  const hint = document.getElementById("suggestionHint");
+  if (suggested) {
+    document.getElementById("txCategory").value = suggested;
+    hint.style.display = "flex";
+    hint.innerHTML = `💡 Categoria sugerida com base no histórico: <strong>${escapeHtml(suggested)}</strong>`;
+  } else {
+    document.getElementById("txCategory").value = "";
+    hint.style.display = "none";
+  }
+}
+
+function setPayMethod(m) {
+  window._payMethod = m;
+  document.getElementById("payCartaoBtn").classList.toggle("active", m === "cartao");
+  document.getElementById("payOutroBtn").classList.toggle("active", m === "outro");
+  const cardSelect = document.getElementById("txCard");
+  const invoiceWrap = document.getElementById("invoicePreviewWrap");
+  const paidWrap = document.getElementById("paidToggleWrap");
+  if (cardSelect) cardSelect.style.display = m === "cartao" ? "block" : "none";
+  if (invoiceWrap) invoiceWrap.style.display = m === "cartao" ? "block" : "none";
+  // Despesa de cartão não tem "efetivar" individual: some o toggle, já que o
+  // pagamento só é dado na fatura inteira.
+  if (paidWrap) paidWrap.style.display = m === "cartao" ? "none" : "flex";
+  if (m === "cartao") updateInvoicePreview();
+}
+
+// Quando a data escolhida é no futuro, a despesa/receita ainda não pode ter
+// sido paga/recebida de fato — desmarca o toggle automaticamente. Se a pessoa
+// quiser marcar como já paga mesmo assim, pode ligar o botão manualmente.
+function onDateChange() {
+  updateInvoicePreview();
+  const dateEl = document.getElementById("txDate");
+  const toggle = document.getElementById("txPaidToggle");
+  if (dateEl && toggle && dateEl.value > todayISO()) {
+    toggle.checked = false;
+  }
+}
+
+function updateInvoicePreview() {
+  const cardSelect = document.getElementById("txCard");
+  const wrap = document.getElementById("invoicePreviewWrap");
+  if (!cardSelect || !wrap) return;
+  const card = getCard(cardSelect.value);
+  if (!card) return;
+  const date = document.getElementById("txDate").value || todayISO();
+  const autoKey = computeInvoiceKey(date, card);
+  const cardChanged = window._invoiceOverrideCard !== card.id;
+  if (cardChanged) window._invoiceManual = false;
+  if (!window._invoiceManual) window._invoiceOverride = autoKey;
+  window._invoiceOverrideCard = card.id;
+  const options = [-1, 0, 1, 2, 3].map(off => shiftKey(autoKey, off));
+  wrap.innerHTML = `
+    <label class="form-label">Fatura</label>
+    <select id="txInvoiceOverride" onchange="window._invoiceOverride=this.value; window._invoiceManual=true;">
+      ${options.map(k => `<option value="${k}" ${k===window._invoiceOverride?"selected":""}>${monthLabelText(k)}${k===autoKey?" (sugerida)":""}</option>`).join("")}
+    </select>`;
+}
+
+function toggleRepeatControl() {
+  const checked = document.getElementById("txRepeat").checked;
+  document.getElementById("repeatControl").style.display = checked ? "block" : "none";
+  updateInstallmentPreview();
+}
+function setRepeatType(t) {
+  window._repeatType = t;
+  document.getElementById("repeatParceladoBtn").classList.toggle("active", t === "parcelado");
+  document.getElementById("repeatRecorrenteBtn").classList.toggle("active", t === "recorrente");
+  document.getElementById("repeatHelp").textContent = t === "parcelado"
+    ? "Parcelado divide o valor entre as parcelas."
+    : "Recorrente repete o mesmo valor todo mês.";
+  updateInstallmentPreview();
+}
+function toggleNoEnd() {
+  window._noEnd = document.getElementById("txNoEnd").checked;
+  document.querySelector(".installment-control").style.opacity = window._noEnd ? "0.4" : "1";
+  document.querySelectorAll(".installment-control button").forEach(b => b.disabled = window._noEnd);
+  updateInstallmentPreview();
+}
+function stepInstallment(delta) {
+  window._installments = Math.max(2, Math.min(60, (window._installments || 2) + delta));
+  updateInstallmentPreview();
+}
+function updateInstallmentPreview() {
+  const checkbox = document.getElementById("txRepeat");
+  if (!checkbox || !checkbox.checked) return;
+  const amount = parseCurrencyInput(document.getElementById("txAmount").value);
+  const n = window._noEnd ? 36 : (window._installments || 2);
+  const el = document.getElementById("installmentPreview");
+  if (!el) return;
+  if (window._noEnd) {
+    el.textContent = window._repeatType === "parcelado" ? `36x de ${formatBRL(amount/36)} (estimado)` : `${formatBRL(amount)}/mês por 36 meses (estimado)`;
+  } else if (window._repeatType === "parcelado") {
+    el.textContent = `${n}x de ${formatBRL(amount / n)}`;
+  } else {
+    el.textContent = `${formatBRL(amount)}/mês por ${n} meses`;
+  }
+}
+
+function saveTx(type, keepOpen) {
+  const isReceita = type === "receita";
+  const amount = parseCurrencyInput(document.getElementById("txAmount").value);
+  const description = document.getElementById("txDescription").value.trim();
+  const date = document.getElementById("txDate").value || todayISO();
+  const category = document.getElementById("txCategory").value;
+  const notes = document.getElementById("txNotes") ? document.getElementById("txNotes").value.trim() : "";
+
+  if (amount <= 0 || !description) { alert("Preencha um valor maior que zero e uma descrição."); return; }
+  if (!category) { alert("Selecione uma categoria."); return; }
+
+  const repeatCheckbox = document.getElementById("txRepeat");
+  const isRepeat = repeatCheckbox && repeatCheckbox.checked;
+  const repeatType = window._repeatType || "parcelado";
+  const count = window._noEnd ? 36 : (window._installments || 2);
+
+  const cardEl = document.getElementById("txCard");
+  const useCard = !isReceita && window._payMethod === "cartao" && cardEl;
+  const cardId = useCard ? cardEl.value : null;
+  const card = cardId ? getCard(cardId) : null;
+  const baseInvoiceKey = useCard ? (window._invoiceOverride || computeInvoiceKey(date, card)) : null;
+
+  // Despesas de cartão nunca nascem "pagas": o pagamento só é efetivado no nível
+  // da fatura inteira (botão "Marcar fatura como paga" na tela do cartão).
+  const paidToggle = document.getElementById("txPaidToggle");
+  const defaultStatus = useCard
+    ? "pendente"
+    : ((paidToggle ? paidToggle.checked : (date <= todayISO())) ? "paga" : "pendente");
+
+  const newTx = [];
+  if (isRepeat && count > 1) {
+    const seriesId = uid();
+    const perAmount = repeatType === "parcelado" ? Math.round((amount / count) * 100) / 100 : amount;
+    for (let i = 0; i < count; i++) {
+      newTx.push({
+        id: uid(), type, amount: perAmount, description, category, notes,
+        date: addMonths(date, i),
+        status: i === 0 ? defaultStatus : "pendente",
+        cardId, invoiceKey: useCard ? shiftKey(baseInvoiceKey, i) : null,
+        seriesId, seriesType: repeatType, seriesIndex: i + 1, seriesTotal: count,
+        seriesLabel: `${i+1}/${count}`,
+      });
+    }
+  } else {
+    newTx.push({
+      id: uid(), type, amount, description, category, notes, date,
+      status: defaultStatus,
+      cardId, invoiceKey: useCard ? baseInvoiceKey : null,
+      seriesId: null, seriesType: null, seriesIndex: null, seriesTotal: null, seriesLabel: null,
+    });
+  }
+
+  transactions = transactions.concat(newTx);
+  saveTransactions();
+
+  // Se for despesa de cartão, a transação é organizada pela fatura (mês de vencimento),
+  // não pelo mês da compra. Para não "desaparecer" da tela, navegamos automaticamente
+  // até o mês da fatura onde ela foi lançada.
+  let invoiceJumpMsg = "";
+  if (useCard) {
+    const firstInvoiceKey = newTx[0].invoiceKey;
+    if (firstInvoiceKey !== currentMonth) {
+      currentMonth = firstInvoiceKey;
+      invoiceJumpMsg = ` · indo para a fatura de ${monthLabelText(firstInvoiceKey)}`;
+    }
+  }
+
+  if (keepOpen) {
+    showToast((isReceita ? "Receita lançada ✓" : "Despesa lançada ✓") + invoiceJumpMsg);
+    document.getElementById("txAmount").value = "0,00";
+    document.getElementById("txDescription").value = "";
+    document.getElementById("txCategory").value = "";
+    document.getElementById("txDate").value = todayISO();
+    if (document.getElementById("txPaidToggle")) document.getElementById("txPaidToggle").checked = true;
+    if (document.getElementById("txNotes")) document.getElementById("txNotes").value = "";
+    const hint = document.getElementById("suggestionHint");
+    if (hint) hint.style.display = "none";
+    const repeatCb = document.getElementById("txRepeat");
+    if (repeatCb && repeatCb.checked) { repeatCb.checked = false; toggleRepeatControl(); }
+    if (useCard) {
+      window._invoiceManual = false;
+      updateInvoicePreview();
+    }
+    render();
+    document.getElementById("txAmount").focus();
+  } else {
+    closeModal();
+    render();
+    if (invoiceJumpMsg) showToast(`Despesa lançada${invoiceJumpMsg}`);
+  }
+}
+
+/* ===================== MODAL: CARTÃO ===================== */
+function openCardModal(id) {
+  const card = id ? cards.find(c => c.id === id) : { id: uid(), name: "", limit: 1000, closingDay: 1, dueDay: 10, closingMode: "fixo", closingOffset: 8 };
+  const mode = card.closingMode || "fixo";
+  const html = `
+  <div class="overlay" onmousedown="trackOverlayDown(event)" onclick="handleOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-topbar neutral">
+        <span class="modal-title">💳 ${id ? "Editar cartão" : "Novo cartão"}</span>
+        <button class="icon-btn" aria-label="Fechar" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nome do cartão</label>
+          <input type="text" id="cardName" value="${escapeHtml(card.name)}" placeholder="Ex: Visa, Mastercard…">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Limite</label>
+          <div class="amount-wrap">
+            <span class="amount-prefix">R$</span>
+            <input type="text" inputmode="numeric" id="cardLimit" class="amount-input" value="${formatCurrencyMask(String(Math.round(card.limit*100)))}" oninput="maskCurrencyInput(this)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tipo de fechamento</label>
+          <div class="segmented">
+            <button type="button" class="chip ${mode==="fixo"?"active":""}" id="closingFixoBtn" onclick="setCardClosingMode('fixo')">Dia fixo</button>
+            <button type="button" class="chip ${mode==="fimDoMes"?"active":""}" id="closingFimMesBtn" onclick="setCardClosingMode('fimDoMes')">Varia com o mês</button>
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-top:6px" id="closingModeHelp">
+            ${mode==="fixo" ? "Fecha sempre no mesmo dia do mês." : "Fecha um número fixo de dias antes do fim do mês (o dia muda conforme o mês tem 28, 29, 30 ou 31 dias)."}
+          </div>
+        </div>
+
+        <div class="form-row" id="closingFixoFields" style="display:${mode==="fixo"?"flex":"none"}">
+          <div class="form-group" style="flex:1">
+            <label class="form-label">Dia de fechamento</label>
+            <input type="number" min="1" max="31" id="cardClosing" value="${card.closingDay}">
+          </div>
+          <div class="form-group" style="flex:1">
+            <label class="form-label">Dia de vencimento</label>
+            <input type="number" min="1" max="31" id="cardDue" value="${card.dueDay}">
+          </div>
+        </div>
+        <div class="form-row" id="closingFimMesFields" style="display:${mode==="fimDoMes"?"flex":"none"}">
+          <div class="form-group" style="flex:1">
+            <label class="form-label">Dias antes do fim do mês</label>
+            <input type="number" min="0" max="20" id="cardClosingOffset" value="${card.closingOffset || 8}">
+          </div>
+          <div class="form-group" style="flex:1">
+            <label class="form-label">Dia de vencimento</label>
+            <input type="number" min="1" max="31" id="cardDueFimMes" value="${card.dueDay}">
+          </div>
+        </div>
+
+        <button class="save-btn" onclick="saveCard('${card.id}')">Salvar</button>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("modalRoot").innerHTML = html;
+  window._cardClosingMode = mode;
+  document.getElementById("cardName").focus();
+}
+function setCardClosingMode(m) {
+  window._cardClosingMode = m;
+  document.getElementById("closingFixoBtn").classList.toggle("active", m === "fixo");
+  document.getElementById("closingFimMesBtn").classList.toggle("active", m === "fimDoMes");
+  document.getElementById("closingFixoFields").style.display = m === "fixo" ? "flex" : "none";
+  document.getElementById("closingFimMesFields").style.display = m === "fimDoMes" ? "flex" : "none";
+  document.getElementById("closingModeHelp").textContent = m === "fixo"
+    ? "Fecha sempre no mesmo dia do mês."
+    : "Fecha um número fixo de dias antes do fim do mês (o dia muda conforme o mês tem 28, 29, 30 ou 31 dias).";
+}
+function saveCard(id) {
+  const name = document.getElementById("cardName").value.trim();
+  const limit = parseCurrencyInput(document.getElementById("cardLimit").value);
+  const mode = window._cardClosingMode || "fixo";
+
+  let closingDay, closingOffset, dueDay;
+  if (mode === "fixo") {
+    closingDay = Math.min(31, Math.max(1, parseInt(document.getElementById("cardClosing").value) || 1));
+    closingOffset = 8;
+    dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById("cardDue").value) || 1));
+  } else {
+    closingOffset = Math.min(20, Math.max(0, parseInt(document.getElementById("cardClosingOffset").value) || 8));
+    closingDay = 28 - closingOffset; // valor de referência, não usado diretamente nos cálculos no modo variável
+    dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById("cardDueFimMes").value) || 1));
+  }
+
+  if (!name || limit <= 0) { alert("Preencha um nome e um limite maior que zero."); return; }
+
+  const existing = cards.find(c => c.id === id);
+  if (existing) {
+    existing.name = name; existing.limit = limit; existing.closingDay = closingDay;
+    existing.closingMode = mode; existing.closingOffset = closingOffset; existing.dueDay = dueDay;
+  } else {
+    cards.push({ id, name, limit, closingDay, closingMode: mode, closingOffset, dueDay, invoicesPaid: {}, invoicesPaidAt: {} });
+  }
+  saveCards();
+  closeModal();
+  render();
+}
+
+/* ===================== MODAL HELPERS ===================== */
+function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
+
+// Fecha o modal só se o toque/clique COMEÇAR e TERMINAR no fundo escuro.
+// Evita fechar acidentalmente quando o teclado do celular desloca a tela
+// enquanto a pessoa está digitando dentro do formulário.
+function trackOverlayDown(e) {
+  window._overlayDownOnBackdrop = (e.target === e.currentTarget);
+}
+function handleOverlayClick(e) {
+  if (e.target === e.currentTarget && window._overlayDownOnBackdrop) {
+    closeModal();
+  }
+}
+
+/* ===================== INIT ===================== */
+loadData();
+render();
+
+</script>
+
+</body>
+</html>
